@@ -2,6 +2,8 @@
 #define FUNCS
 
 #include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
 
 typedef struct {
     char *data;
@@ -17,5 +19,8 @@ char peek(Stack *stack);
 int is_empty(Stack *stack);
 
 int check_brackets(const char *str);
+
+void clean_input_buffer();
+char* read_string();
 
 #endif
