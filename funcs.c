@@ -1,9 +1,19 @@
 #include "funcs.h"
 
-void init_stack(Stack *stack, int capacity) {
+StatusCode init_stack(Stack *stack, int capacity) {
+    if (stack == NULL) {
+        return ERROR_NULL_POINTER;
+    }
+    if (capacity <= 0) {
+        return ERROR_INVALID_PARAMETER;
+    }
     stack->data = (char *)malloc(capacity * sizeof(char));
+    if (stack->data == NULL) {
+        return ERROR_MEMORY_ALLOCATION;
+    }
     stack->top = -1;
     stack->capacity = capacity;
+    return SUCCESS;
 }
 
 void destroy_stack(Stack *stack) {
@@ -13,12 +23,20 @@ void destroy_stack(Stack *stack) {
     }
 }
 
-void push(Stack *stack, char c) {
+StatusCode push(Stack *stack, char c) {
+    if (stack == NULL) {
+        return ERROR_NULL_POINTER;
+    }
     if (stack->top + 1 >= stack->capacity) {
         stack->capacity *= 2;
-        stack->data = realloc(stack->data, stack->capacity * sizeof(char));
+        char *temp = realloc(stack->data, stack->capacity * sizeof(char));
+        if (temp == NULL) {
+            return ERROR_MEMORY_ALLOCATION;
+        }
+        stack->data = temp;
     }
     stack->data[++stack->top] = c;
+    return SUCCESS;
 }
 
 char pop(Stack *stack) {
@@ -41,39 +59,47 @@ int is_empty(Stack *stack) {
     return stack->top == -1;
 }
 
-int check_brackets(const char *str) {
-    if (str == NULL) {
-        return 1;
+StatusCode check_brackets(const char *str, int *result) {
+    if (str == NULL || result == NULL) {
+        return ERROR_NULL_POINTER;
     }
-
+    
     Stack stack;
-    init_stack(&stack, 16);
-    int result = 1;
-
+    StatusCode status = init_stack(&stack, 16);
+    if (status != SUCCESS) {
+        return status;
+    }
+    
+    *result = 1;
+    
     for (int i = 0; str[i] != '\0'; i++) {
         char current = str[i];
-
+        
         if (current == '(' || current == '[' || current == '{' || current == '<') {
-            push(&stack, current);
+            status = push(&stack, current);
+            if (status != SUCCESS) {
+                destroy_stack(&stack);
+                return status;
+            }
         }
         else if (current == ')' || current == ']' || current == '}' || current == '>') {
             if (is_empty(&stack)) {
-                result = 0;
+                *result = 0;
                 break;
             }
             char last_open = pop(&stack);
             if ((last_open == '(' && current != ')') || (last_open == '[' && current != ']') ||
                 (last_open == '{' && current != '}') || (last_open == '<' && current != '>')) {
-                    result = 0;
-                    break;
-                }
+                *result = 0;
+                break;
+            }
         }
     }
     if (!is_empty(&stack)) {
-        result = 0;
+        *result = 0;
     }
     destroy_stack(&stack);
-    return result;
+    return SUCCESS;
 }
 
 void clean_input_buffer() {
@@ -81,15 +107,16 @@ void clean_input_buffer() {
     while ((c = getchar()) != '\n' && c != EOF);
 }
 
-char* read_string() {
+StatusCode read_string(char **result) {
+    if (result == NULL) {
+        return ERROR_NULL_POINTER;
+    }
     size_t capacity = 100;
     size_t length = 0;
     char *str = malloc(capacity * sizeof(char));
-
     if (str == NULL) {
-        return NULL;
+        return ERROR_MEMORY_ALLOCATION;
     }
-
     int c;
     while ((c = getchar()) != '\n' && c != EOF) {
         if (length + 1 >= capacity) {
@@ -97,12 +124,13 @@ char* read_string() {
             char *temp = realloc(str, capacity * sizeof(char));
             if (temp == NULL) {
                 free(str);
-                return NULL;
+                return ERROR_MEMORY_ALLOCATION;
             }
             str = temp;
         }
         str[length++] = (char)c;
     }
     str[length] = '\0';
-    return str;
+    *result = str;
+    return SUCCESS;
 }

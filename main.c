@@ -6,9 +6,9 @@ int main() {
     while (1) {
         printf("Enter a string to test: ");
         
-        input = read_string();
-        if (input == NULL) {
-            printf("Memory allocation error.\n");
+        StatusCode read_status = read_string(&input);
+        if (read_status != SUCCESS) {
+            printf("Error reading line: %d\n", read_status);
             return 1;
         }
         
@@ -17,21 +17,24 @@ int main() {
             break;
         }
         
-        printf("String: \"%s\"\n", input);
+        int result;
+        StatusCode check_status = check_brackets(input, &result);
         
-        int result = check_brackets(input);
-        if (result == 1) {
-            printf("Result: Correct\n");
+        if (check_status == SUCCESS) {
+            if (result == 1) {
+                printf("Result: Correct\n");
+            }
+            else {
+                printf("Result: Incorrect\n");
+            }
         }
         else {
-            printf("Result: Incorrect\n");
+            printf("Parentheses check error: %d\n", check_status);
         }
         
-        if (input != NULL) {
-            free(input);
-            input = NULL;
-        }
+        free(input);
+        input = NULL;
         printf("\n");
-    }
-    return 0;
+    }    
+    return SUCCESS;
 }

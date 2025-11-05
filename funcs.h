@@ -5,22 +5,29 @@
 #include <stdio.h>
 #include <string.h>
 
+typedef enum {
+    SUCCESS = 0,
+    ERROR_NULL_POINTER,
+    ERROR_MEMORY_ALLOCATION,
+    ERROR_INVALID_PARAMETER
+} StatusCode;
+
 typedef struct {
     char *data;
     int top;
     int capacity;
 } Stack;
 
-void init_stack(Stack *stack, int capacity);
+StatusCode init_stack(Stack *stack, int capacity);
 void destroy_stack(Stack *stack);
-void push(Stack *stack, char c);
+StatusCode push(Stack *stack, char c);
 char pop(Stack *stack);
 char peek(Stack *stack);
 int is_empty(Stack *stack);
 
-int check_brackets(const char *str);
+StatusCode check_brackets(const char *str, int *result);
 
 void clean_input_buffer();
-char* read_string();
+StatusCode read_string(char **result);
 
 #endif
